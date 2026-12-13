@@ -33,10 +33,14 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    AUTO_CHANNEL,
+    CONF_CHANNELS,
     CONF_CLOSE_TIME,
     CONF_DEVICE,
     CONF_INSTALLATION,
     CONF_LOCAL_HOST,
+    CONF_OFF_CHANNEL,
+    CONF_ON_CHANNEL,
     CONF_OPEN_TIME,
     CONF_TRANSPORT,
     CONF_TRAVEL_TIMES,
@@ -46,6 +50,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     TRANSPORTS,
 )
+from .generic import channels, display_name, is_button_remote
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -193,10 +198,10 @@ class TelecoConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class TelecoOptionsFlow(OptionsFlow):
-    """Transport, polling and the travel times of the covers."""
+    """Transport, polling, the travel times of the covers and the channels of remotes."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["settings", "travel"])
+        return self.async_show_menu(step_id="init", menu_options=["settings", "travel", "channels"])
 
     async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
@@ -268,3 +273,62 @@ class TelecoOptionsFlow(OptionsFlow):
             }
         )
         return self.async_show_form(step_id="travel", data_schema=schema)
+
+    async def async_step_channels(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Which channel of a generic remote turns it on, and which turns it off."""
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="not_loaded")
+        remotes = [
+            device
+            for device in entry.runtime_data.data.devices.values()
+            if is_button_remote(device) and len(channels(device)) >= 2
+        ]
+        if not remotes:
+            return self.async_abort(reason="no_remotes")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            device = next(d for d in remotes if str(d.id) == user_input[CONF_DEVICE])
+            on, off = user_input[CONF_ON_CHANNEL], user_input[CONF_OFF_CHANNEL]
+            overrides = dict(entry.options.get(CONF_CHANNELS, {}))
+            if AUTO_CHANNEL in (on, off):
+                overrides.pop(str(device.id), None)
+            elif on == off or not {on, off} <= set(channels(device)):
+                errors["base"] = "invalid_channels"
+            else:
+                overrides[str(device.id)] = {"on": on, "off": off}
+            if not errors:
+                return self.async_create_entry(data={**entry.options, CONF_CHANNELS: overrides})
+        every_channel = sorted(
+            {channel for device in remotes for channel in channels(device)},
+            key=lambda channel: int(channel.removeprefix("CH")),
+        )
+        channel_selector = SelectSelector(
+            SelectSelectorConfig(
+                options=[AUTO_CHANNEL, *every_channel],
+                translation_key="channel",
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_DEVICE): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[
+                            SelectOptionDict(value=str(d.id), label=display_name(d))
+                            for d in remotes
+                        ],
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Required(CONF_ON_CHANNEL, default=AUTO_CHANNEL): channel_selector,
+                vol.Required(CONF_OFF_CHANNEL, default=AUTO_CHANNEL): channel_selector,
+            }
+        )
+        return self.async_show_form(
+            step_id="channels",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            errors=errors,
+        )

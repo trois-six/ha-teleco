@@ -40,7 +40,8 @@
       "init": {
         "menu_options": {
           "settings": "Connection and polling",
-          "travel": "Cover travel times"
+          "travel": "Cover travel times",
+          "channels": "Remote channels"
         }
       },
       "settings": {
@@ -64,11 +65,24 @@
           "open_time": "Full opening time",
           "close_time": "Full closing time"
         }
+      },
+      "channels": {
+        "title": "Remote channels",
+        "description": "Some on/off outputs (lights, pumps) are generic remotes made of numbered channels. They become a switch when their buttons are named On and Off. If the switch does the wrong thing, or no switch appears, choose the channels that turn the device on and off here. Pick Automatic to go back to the detected buttons.",
+        "data": {
+          "device": "Remote",
+          "on_channel": "Turns on",
+          "off_channel": "Turns off"
+        }
       }
     },
     "abort": {
       "not_loaded": "The integration must be loaded to list its covers.",
-      "no_covers": "This installation has no cover that could use travel times."
+      "no_covers": "This installation has no cover that could use travel times.",
+      "no_remotes": "This installation has no generic remote with at least two channels."
+    },
+    "error": {
+      "invalid_channels": "Choose two different channels of this remote."
     }
   },
   "selector": {
@@ -77,6 +91,19 @@
         "auto": "Local, cloud as fallback",
         "local": "Local only",
         "cloud": "Cloud only"
+      }
+    },
+    "channel": {
+      "options": {
+        "auto": "Automatic (from the button names)",
+        "CH1": "CH1",
+        "CH2": "CH2",
+        "CH3": "CH3",
+        "CH4": "CH4",
+        "CH5": "CH5",
+        "CH6": "CH6",
+        "CH7": "CH7",
+        "CH8": "CH8"
       }
     }
   },

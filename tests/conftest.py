@@ -70,8 +70,33 @@ DEVICES: list[tuple[int, int, str, tuple[tuple[str, str], ...], dict[str, str]]]
 ]
 
 
+# Generic button remotes (model 41): (id, label). Commands are the 7 raw channels of the cloud.
+CHANNELS = ("CH1", "CH2", "CH3", "CH4", "CH5", "CH7", "CH8")  # there is no CH6
+GENERIC_DEVICES: list[tuple[int, str]] = [
+    (11, "Spot\u00a7On\u00a7Off"),
+    (12, "Gate\u00a7Open\u00a7Stop\u00a7Close"),
+]
+
+
+def _channel_commands() -> list[dict[str, Any]]:
+    """What the cloud lists for a generic remote: ``CHANNEL`` / ``CHn``, newest channel first."""
+    return [
+        {
+            "idInstallationDeviceCommand": 300 + i,
+            "idDevicetypeCommandModel": 170 + i,
+            "commandCode": "GEN_BUTT",
+            "commandAction": "CHANNEL",
+            "commandParam": channel,
+            "lowlevelCommand": channel,
+        }
+        for i, channel in reversed(list(enumerate(CHANNELS)))
+    ]
+
+
 class FakeHub:
     """Stands for TelecoHub: real device objects, commands recorded."""
+
+    include_generic = False  # add the generic remotes of GENERIC_DEVICES
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self.args, self.kwargs = args, kwargs
@@ -114,6 +139,19 @@ class FakeHub:
                 ]
             )
             devices[id_device] = device
+        for id_device, label in GENERIC_DEVICES if self.include_generic else []:
+            info = DeviceInfo.from_json(
+                {
+                    "idInstallationDevice": id_device,
+                    "idDevicetype": 27,
+                    "idDevicemodel": 41,
+                    "deviceIndex": id_device,
+                    "label": label,
+                    "deviceCommandList": _channel_commands(),
+                }
+            )
+            generic = device_class(info)(self, inst, room, info)  # type: ignore[arg-type]
+            devices[id_device] = generic
         scenario = Scenario.from_json(
             {"idInstallationScenario": 7001, "scenarioDescription": "Evening", "commandList": []}
         )
@@ -150,6 +188,13 @@ def hub() -> Generator[FakeHub]:
         patch("custom_components.teleco.config_flow.TelecoHub", return_value=fake),
     ):
         yield fake
+
+
+@pytest.fixture
+def generic_hub(hub: FakeHub) -> FakeHub:
+    """The same fake hub, with the generic remotes added to the installation."""
+    hub.include_generic = True
+    return hub
 
 
 def make_entry(**options: Any) -> MockConfigEntry:

@@ -40,7 +40,8 @@
       "init": {
         "menu_options": {
           "settings": "Connexion et interrogation",
-          "travel": "Durées de course des volets"
+          "travel": "Durées de course des volets",
+          "channels": "Canaux des télécommandes"
         }
       },
       "settings": {
@@ -64,11 +65,24 @@
           "open_time": "Durée d'ouverture complète",
           "close_time": "Durée de fermeture complète"
         }
+      },
+      "channels": {
+        "title": "Canaux des télécommandes",
+        "description": "Certaines sorties tout ou rien (éclairages, pompes) sont des télécommandes génériques à canaux numérotés. Elles deviennent un interrupteur quand leurs boutons s'appellent On et Off. Si l'interrupteur fait le contraire, ou si aucun n'apparaît, choisissez ici les canaux qui allument et éteignent l'appareil. Choisissez Automatique pour revenir aux boutons détectés.",
+        "data": {
+          "device": "Télécommande",
+          "on_channel": "Allume",
+          "off_channel": "Éteint"
+        }
       }
     },
     "abort": {
       "not_loaded": "L'intégration doit être chargée pour lister ses volets.",
-      "no_covers": "Cette installation n'a aucun volet pouvant utiliser des durées de course."
+      "no_covers": "Cette installation n'a aucun volet pouvant utiliser des durées de course.",
+      "no_remotes": "Cette installation n'a aucune télécommande générique avec au moins deux canaux."
+    },
+    "error": {
+      "invalid_channels": "Choisissez deux canaux différents de cette télécommande."
     }
   },
   "selector": {
@@ -77,6 +91,19 @@
         "auto": "Local, cloud en secours",
         "local": "Local uniquement",
         "cloud": "Cloud uniquement"
+      }
+    },
+    "channel": {
+      "options": {
+        "auto": "Automatique (d'après les noms des boutons)",
+        "CH1": "CH1",
+        "CH2": "CH2",
+        "CH3": "CH3",
+        "CH4": "CH4",
+        "CH5": "CH5",
+        "CH6": "CH6",
+        "CH7": "CH7",
+        "CH8": "CH8"
       }
     }
   },

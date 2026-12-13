@@ -12,6 +12,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MANUFACTURER
 from .coordinator import TelecoCoordinator
+from .generic import display_name
 
 
 def box_identifier(coordinator: TelecoCoordinator) -> tuple[str, str]:
@@ -58,7 +59,7 @@ class TelecoDeviceEntity[DeviceT: Device](TelecoEntity):
         self._attr_unique_id = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, key)},
-            name=device.name,
+            name=display_name(device),
             manufacturer=MANUFACTURER,
             model=device.model_name,
             model_id=str(device.model),

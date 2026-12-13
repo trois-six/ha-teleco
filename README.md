@@ -42,6 +42,8 @@ One device per Teleco device (in the room it has in the app), under a device for
 | RGB lights with presets | `light` with the presets and the color cycle as effects |
 | Fans | `fan` (3 speeds) |
 | Heaters | `select`: off or power step 1–4 |
+| Generic remotes whose buttons are named On and Off (garden lights, pumps...) | `switch` with an assumed state (see below) |
+| Other generic remotes (up to 7 labelled buttons) | one `button` per labelled button |
 | Scenarios | `button` on the box device |
 | Box | `binary_sensor` (reachable by the cloud), `sensor` (Wi-Fi signal) |
 
@@ -57,12 +59,21 @@ One device per Teleco device (in the room it has in the app), under a device for
   `teleco cover calibrate` from aioteleco) and the cover gets a position: Home Assistant
   times the move, then sends stop. The position is an estimate: it is reset each time
   the cover reaches an end (fully open or closed).
+- **Remote channels**: a generic remote is made of numbered channels (`CH1`...`CH8`, there is
+  no `CH6`) and the n-th button of its label (`Spot§On§Off`) drives the n-th channel,
+  so *On* is `CH1` and *Off* is `CH2`. If a switch does the opposite, or a remote that is
+  not named On / Off should be a switch, pick the channel that turns it on and the one
+  that turns it off here (*Automatic* goes back to the button names).
 
 ## How the state works
 
 The box does not report what the motors actually do: the state shown is the one the box
 assumes from the last command (as in the app), read from the Teleco cloud. A device moved
 with its own remote control shows up once the cloud knows about it.
+
+Generic remotes (the `switch` and `button` entities above) never report a state at all: the
+app only has an On and an Off button. The switch shows what Home Assistant sent last (it is
+restored after a restart) and is marked as having an assumed state.
 
 ## Development
 
